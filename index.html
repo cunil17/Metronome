@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Online Metronome</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #111;
+      color: #fff;
+      text-align: center;
+      padding: 30px;
+    }
+    h1 {
+      margin-bottom: 10px;
+    }
+    .bpm {
+      font-size: 48px;
+      margin: 20px 0;
+    }
+    input[type=range] {
+      width: 80%;
+    }
+    button {
+      padding: 12px 25px;
+      font-size: 16px;
+      margin: 10px;
+      cursor: pointer;
+      border: none;
+      border-radius: 6px;
+    }
+    .start {
+      background: #22c55e;
+    }
+    .stop {
+      background: #ef4444;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>🎵 Online Metronome</h1>
+  <p>Simple & Free</p>
+
+  <div class="bpm"><span id="bpmValue">120</span> BPM</div>
+
+  <input type="range" min="40" max="240" value="120" id="bpmSlider">
+
+  <div>
+    <button class="start" onclick="startMetronome()">Start</button>
+    <button class="stop" onclick="stopMetronome()">Stop</button>
+  </div>
+
+  <script>
+    let audioCtx;
+    let interval;
+    let bpm = 120;
+
+    const bpmSlider = document.getElementById("bpmSlider");
+    const bpmValue = document.getElementById("bpmValue");
+
+    bpmSlider.oninput = () => {
+      bpm = bpmSlider.value;
+      bpmValue.textContent = bpm;
+      if (interval) {
+        stopMetronome();
+        startMetronome();
+      }
+    };
+
+    function clickSound() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+
+      osc.frequency.value = 1000;
+      gain.gain.value = 0.3;
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.05);
+    }
+
+    function startMetronome() {
+      if (interval) return;
+      const intervalMs = (60 / bpm) * 1000;
+      clickSound();
+      interval = setInterval(clickSound, intervalMs);
+    }
+
+    function stopMetronome() {
+      clearInterval(interval);
+      interval = null;
+    }
+  </script>
+
+</body>
+</html>
